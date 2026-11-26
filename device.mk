@@ -110,7 +110,8 @@ $(call inherit-product-if-exists, vendor/xiaomi/camera/miuicamera.mk)
 
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.miui.notch=1 \
-    ro.product.mod_device=alioth_in_global
+    ro.product.mod_device=alioth_in_global \
+    ro.ashes.processor=Snapdragon_870
 
 PRODUCT_VENDOR_PROPERTIES += \
     camera.disable_zsl_mode=true
