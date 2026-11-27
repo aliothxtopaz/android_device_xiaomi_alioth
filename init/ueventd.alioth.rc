@@ -23,3 +23,8 @@
 /sys/devices/platform/us_prox.0/iio:device* buffer/enable                  0600 system system
 /sys/devices/platform/us_prox.0/iio:device* scan_elements/in_proximity_en  0600 system system
 /sys/devices/platform/us_prox.0/iio:device* scan_elements/in_timestamp_en  0600 system system
+
+# Torch strength control
+/sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:switch_0 brightness 0660 cameraserver camera
+/sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_0 brightness 0660 cameraserver camera
+/sys/devices/platform/soc/c440000.qcom,spmi/spmi-0/spmi0-05/c440000.qcom,spmi:qcom,pm8150l@5:qcom,leds@d300/leds/led:torch_1 brightness 0660 cameraserver camera

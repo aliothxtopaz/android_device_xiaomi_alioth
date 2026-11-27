@@ -1,0 +1,5 @@
+# Torch strength control writes the torch LED brightness nodes. The nodes are
+# sysfs_torch, but their parent "leds" directory is sysfs_leds, so traversal
+# needs search on it.
+allow cameraserver sysfs_leds:dir search;
+allow cameraserver sysfs_torch:file rw_file_perms;
