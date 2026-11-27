@@ -41,7 +41,9 @@ bool supportsTorchStrengthControlExt() {
 }
 
 int32_t getTorchDefaultStrengthLevelExt() {
-    return 7;
+    // Half of the LED maximum is a sane default; 7/255 would be almost off.
+    const int32_t max = getTorchMaxStrengthLevelExt();
+    return max > 1 ? max / 2 : 1;
 }
 
 int32_t getTorchMaxStrengthLevelExt() {
