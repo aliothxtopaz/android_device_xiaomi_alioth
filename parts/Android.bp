@@ -6,14 +6,22 @@
 //
 
 android_app {
-    name: "DolbyManager",
+    name: "XiaomiParts",
+
+    srcs: ["src/org/lineageos/settings/**/*.java"],
+    resource_dirs: ["res"],
     certificate: "platform",
-    srcs: ["src/**/*.java"],
     platform_apis: true,
-    privileged: true,
     system_ext_specific: true,
+    privileged: true,
+
     static_libs: [
-        "androidx.core_core",
+        "org.lineageos.settings.resources",
         "SettingsLib",
+        "SettingsLibCollapsingToolbarBaseActivity",
     ],
+
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
 }
