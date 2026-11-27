@@ -16,6 +16,15 @@
 BOARD_SEPOLICY_DIRS += \
     device/xiaomi/alioth/sepolicy/vendor/qcom
 
+# Xiaomi Parts domain (device settings app)
+SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += \
+    device/xiaomi/alioth/sepolicy/public
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
+    device/xiaomi/alioth/sepolicy/private
+BOARD_VENDOR_SEPOLICY_DIRS += \
+    device/xiaomi/alioth/sepolicy/vendor/xiaomi/devicesettings \
+    device/xiaomi/alioth/sepolicy/vendor/xiaomi/display
+
 # Xiaomi Sepolicy
 BOARD_SEPOLICY_DIRS += \
     device/xiaomi/alioth/sepolicy/vendor/xiaomi/audio \

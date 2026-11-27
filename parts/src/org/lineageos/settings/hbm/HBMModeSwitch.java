@@ -20,6 +20,7 @@ package org.lineageos.settings.hbm;
 import android.provider.Settings;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 import androidx.preference.Preference;
 import androidx.preference.Preference.OnPreferenceChangeListener;
 import androidx.preference.PreferenceManager;
@@ -28,6 +29,7 @@ import org.lineageos.settings.utils.FileUtils;
 import org.lineageos.settings.display.*;
 
 public class HBMModeSwitch implements OnPreferenceChangeListener {
+    private static final String TAG = "HBMModeSwitch";
     private static final String HBM = "/sys/class/drm/card0/card0-DSI-1/disp_param";
     private static final String BACKLIGHT = "/sys/class/backlight/panel0-backlight/brightness";
     private Context mContext;
@@ -54,12 +56,20 @@ public class HBMModeSwitch implements OnPreferenceChangeListener {
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         Boolean enabled = (Boolean) newValue;
         boolean dcDimmingEnabled = PreferenceManager.getDefaultSharedPreferences(mContext).getBoolean(DcDimmingTileService.DC_DIMMING_ENABLE_KEY, false);
-    	if (dcDimmingEnabled) {
+        if (dcDimmingEnabled) {
             return false;
         }
-        FileUtils.writeLine(getHBM(), enabled ? "0x10000" : "0xF0000");
+        String hbmPath = getHBM();
+        if (hbmPath == null) {
+            Log.w(TAG, "HBM node is not writable");
+            return false;
+        }
+        FileUtils.writeLine(hbmPath, enabled ? "0x10000" : "0xF0000");
         if (enabled) {
-            FileUtils.writeLine(getBACKLIGHT(), "2047");
+            String backlightPath = getBACKLIGHT();
+            if (backlightPath != null) {
+                FileUtils.writeLine(backlightPath, "2047");
+            }
             Settings.System.putInt(mContext.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 255);
         }
         return true;
