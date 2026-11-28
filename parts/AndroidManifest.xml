@@ -131,6 +131,11 @@
             android:permission="RefreshService">
         </service>
 
+        <service
+            android:name=".display.ColorService"
+            android:exported="false">
+        </service>
+
         <activity
             android:name=".display.DcDimmingSettingsActivity"
             android:label="@string/dc_dimming_enable_title"

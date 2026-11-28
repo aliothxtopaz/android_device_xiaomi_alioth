@@ -19,6 +19,7 @@ android_app {
         "org.lineageos.settings.resources",
         "SettingsLib",
         "SettingsLibCollapsingToolbarBaseActivity",
+        "//hardware/xiaomi:vendor.xiaomi.hardware.displayfeature-V1.0-java",
     ],
 
     optimize: {
