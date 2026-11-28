@@ -46,6 +46,10 @@ public class DcDimmingTileService extends TileService {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (intent.getAction().equals(Intent.ACTION_SCREEN_OFF)) {
+                // The node keeps the kernel dim layer enabled across screen-off;
+                // clear it before the tile forgets the preference.
+                FileUtils.writeLine(DC_DIMMING_NODE, "0");
+                hbmFile.setWritable(true);
                 SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context);
                 Editor editor = sharedPrefs.edit();
                 editor.putBoolean(DC_DIMMING_ENABLE_KEY, false);
@@ -84,10 +88,10 @@ public class DcDimmingTileService extends TileService {
     @Override
     public void onCreate() {
         super.onCreate();
+        hbmFile = new File(HBM);
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         registerReceiver(screenStateReceiver, filter);
-        hbmFile = new File(HBM);
     }
 
     @Override
