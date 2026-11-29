@@ -47,6 +47,12 @@ on property:vendor.post_boot.parsed=1
     write /sys/devices/system/cpu/cpu_boost/powerkey_input_boost_freq "0:1804800 1:0 2:0 3:0 4:2419200 5:0 6:0 7:3187200"
     write /sys/devices/system/cpu/cpu_boost/powerkey_input_boost_ms 400
 
+    # GameBar overlay sysfs nodes
+    chown system graphics /sys/class/drm/sde-crtc-0/measured_fps
+    chmod 0660 /sys/class/drm/sde-crtc-0/measured_fps
+    chown system system /sys/class/power_supply/battery/temp
+    chmod 0660 /sys/class/power_supply/battery/temp
+
 on charger
     mkdir /mnt/vendor/persist
     chown root system /mnt/vendor/persist
