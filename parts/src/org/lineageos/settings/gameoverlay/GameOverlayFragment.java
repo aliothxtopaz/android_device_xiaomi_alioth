@@ -331,10 +331,16 @@ public class GameOverlayFragment extends PreferenceFragmentCompat {
         }
     }
 
+    private boolean mUsageAccessAsked;
+
     @Override
     public void onResume() {
         super.onResume();
-        if (!hasUsageStatsPermission(requireContext())) {
+        // Ask once per screen entry. Asking every resume sends the user back to
+        // this activity immediately after they leave the settings screen, which
+        // makes the switches unreachable.
+        if (!mUsageAccessAsked && !hasUsageStatsPermission(requireContext())) {
+            mUsageAccessAsked = true;
             requestUsageStatsPermission();
         }
     }
