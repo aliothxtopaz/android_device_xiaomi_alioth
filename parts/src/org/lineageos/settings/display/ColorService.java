@@ -141,10 +141,6 @@ public class ColorService extends Service {
         context.startServiceAsUser(new Intent(context, ColorService.class), UserHandle.CURRENT);
     }
 
-    private static boolean isExpertMode(int mode) {
-        return mode == 266 || mode == 269 || mode == 268 || mode == 267;
-    }
-
     public static void setGirOff() {
         if (FileUtils.fileExists(DISP_PARAM_NODE)) {
             dlog("setGirOff: writing " + DISPPARAM_GIR_OFF + " to " + DISP_PARAM_NODE);
@@ -167,25 +163,13 @@ public class ColorService extends Service {
         dlog("setCurrentColorMode: " + colorMode + ", params=" + params
                 + " (lastApplied=" + mLastAppliedColorMode + ")");
 
-        if (mLastAppliedColorMode != -1 && mLastAppliedColorMode != colorMode) {
-            dlog("setCurrentColorMode: tearing down previous mode " + mLastAppliedColorMode);
-            if (mLastAppliedColorMode == 256) {
-                DfWrapper.setDisplayFeature(DfWrapper.FEATURE_INCREASED_CONTRAST, 0, 0);
-            } else if (mLastAppliedColorMode == 257 || mLastAppliedColorMode == 269) {
-                DfWrapper.setDisplayFeature(DfWrapper.FEATURE_ACNORMAL, 0, 0);
-                if (mLastAppliedColorMode == 269 && !isExpertMode(colorMode)) {
-                    DfWrapper.setDisplayFeature(DfWrapper.FEATURE_EXPERT, 0, DfWrapper.EXPERT_DISABLE);
-                }
-            } else if (mLastAppliedColorMode == 258) {
-                DfWrapper.setDisplayFeature(DfWrapper.FEATURE_ACNORMAL, 0, 0);
-            } else if (isExpertMode(mLastAppliedColorMode) && !isExpertMode(colorMode)) {
-                DfWrapper.setDisplayFeature(DfWrapper.FEATURE_EXPERT, 0, DfWrapper.EXPERT_DISABLE);
-            }
-        }
-
-        if (colorMode == 257 && !isExpertMode(mLastAppliedColorMode)) {
-            dlog("setCurrentColorMode: pre-transitioning via expert mode for D65 white point");
-            DfWrapper.setDisplayFeature(DfWrapper.FEATURE_EXPERT, 1, DfWrapper.EXPERT_GAMUT);
+        // Apply the target mode directly, once. Extra setFeature calls (teardown of
+        // the previous mode, expert pre-transition) are what wedged the HAL: from
+        // the first of them on, every setFeature returned status 1 and the panel
+        // stopped changing colour until reboot.
+        if (mLastAppliedColorMode == colorMode) {
+            dlog("setCurrentColorMode: " + colorMode + " already applied");
+            return;
         }
 
         DfWrapper.setDisplayFeature(params);
