@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    XiaomiParts requests PACKAGE_USAGE_STATS so GameBar can detect the
+    foreground app. It is signature|privileged, so it must be allowlisted
+    here or system_server aborts on boot. The user still has to grant
+    usage access manually (the GameBar settings screen opens the prompt).
+-->
+<permissions>
+    <privapp-permissions package="org.lineageos.settings">
+        <permission name="android.permission.PACKAGE_USAGE_STATS" />
+    </privapp-permissions>
+</permissions>

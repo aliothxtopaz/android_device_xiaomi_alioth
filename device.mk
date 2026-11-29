@@ -396,4 +396,5 @@ PRODUCT_PACKAGES += \
 
 # Xiaomi Parts
 PRODUCT_PACKAGES += \
-    XiaomiParts
+    XiaomiParts \
+    privapp-permissions-org.lineageos.settings

@@ -26,3 +26,11 @@ android_app {
         proguard_flags_files: ["proguard.flags"],
     },
 }
+
+prebuilt_etc {
+    name: "privapp-permissions-org.lineageos.settings",
+    src: "privapp-permissions-org.lineageos.settings.xml",
+    filename: "privapp-permissions-org.lineageos.settings.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}
