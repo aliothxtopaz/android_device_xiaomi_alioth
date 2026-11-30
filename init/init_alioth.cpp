@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#include <string>
 #include <vector>
 
 #include <android-base/logging.h>
@@ -23,6 +24,10 @@
 
 using android::base::GetProperty;
 
+static const std::vector<std::string> ro_props_default_source_order = {
+    "odm.", "product.", "system.", "system_ext.", "vendor.", "",
+};
+
 void property_override(char const prop[], char const value[], bool add = true) {
     prop_info* pi;
 
@@ -31,6 +36,39 @@ void property_override(char const prop[], char const value[], bool add = true) {
         __system_property_update(pi, value, strlen(value));
     else if (add)
         __system_property_add(prop, strlen(prop), value, strlen(value));
+}
+
+void set_ro_build_prop(const std::string& prop, const std::string& value, bool product = false) {
+    for (const auto& source : ro_props_default_source_order) {
+        std::string prop_name = product
+                ? ("ro.product." + source + prop)
+                : ("ro." + source + "build." + prop);
+        property_override(prop_name.c_str(), value.c_str(), true);
+    }
+}
+
+void set_variant_props(const char* marketname, const char* sku, const char* brand,
+                       const char* device, const char* model, const char* name,
+                       const char* mod_device, const char* fingerprint,
+                       const char* build_id, const char* incremental,
+                       const char* description) {
+    property_override("bluetooth.device.default_name", marketname);
+    property_override("vendor.usb.product_string", marketname);
+    property_override("ro.boot.hardware.sku", sku);
+
+    set_ro_build_prop("brand", brand, true);
+    set_ro_build_prop("device", device, true);
+    set_ro_build_prop("manufacturer", "Xiaomi", true);
+    set_ro_build_prop("marketname", marketname, true);
+    set_ro_build_prop("mod_device", mod_device, true);
+    set_ro_build_prop("model", model, true);
+    set_ro_build_prop("name", name, true);
+
+    set_ro_build_prop("fingerprint", fingerprint);
+    property_override("ro.bootimage.build.fingerprint", fingerprint);
+    set_ro_build_prop("id", build_id);
+    set_ro_build_prop("version.incremental", incremental);
+    property_override("ro.build.description", description);
 }
 
 void load_dalvikvm_properties() {
@@ -44,35 +82,28 @@ void load_dalvikvm_properties() {
     }
 }
 
-
 void load_redmi_k40() {
-    property_override("bluetooth.device.default_name", "Redmi K40");
-    property_override("ro.boot.hardware.sku", "pro");
-    property_override("ro.product.brand", "Redmi");
-    property_override("ro.product.device", "alioth");
-    property_override("ro.product.manufacturer", "Xiaomi");
-    property_override("ro.product.model", "M2012K11AC");
-    property_override("ro.product.name", "alioth");
+    set_variant_props(
+        "Redmi K40", "pro", "Redmi", "alioth", "M2012K11AC", "alioth", "alioth",
+        "Redmi/alioth/alioth:13/TKQ1.221114.001/V816.0.6.0.TKHCNXM:user/release-keys",
+        "TKQ1.221114.001", "V816.0.6.0.TKHCNXM",
+        "alioth-user 13 TKQ1.221114.001 V816.0.6.0.TKHCNXM release-keys");
 }
 
 void load_poco_f3() {
-    property_override("bluetooth.device.default_name", "POCO F3");
-    property_override("ro.boot.hardware.sku", "pro");
-    property_override("ro.product.brand", "POCO");
-    property_override("ro.product.device", "alioth");
-    property_override("ro.product.manufacturer", "Xiaomi");
-    property_override("ro.product.model", "M2012K11AG");
-    property_override("ro.product.name", "alioth");
+    set_variant_props(
+        "POCO F3", "pro", "POCO", "alioth", "M2012K11AG", "alioth_global", "alioth_global",
+        "POCO/alioth_global/alioth:13/TKQ1.221114.001/V816.0.3.0.TKHMIXM:user/release-keys",
+        "TKQ1.221114.001", "V816.0.3.0.TKHMIXM",
+        "alioth_global-user 13 TKQ1.221114.001 V816.0.3.0.TKHMIXM release-keys");
 }
 
 void load_xiaomi_mi11x() {
-    property_override("bluetooth.device.default_name", "Mi 11X");
-    property_override("ro.boot.hardware.sku", "std");
-    property_override("ro.product.brand", "Mi");
-    property_override("ro.product.device", "alioth");
-    property_override("ro.product.manufacturer", "Xiaomi");
-    property_override("ro.product.model", "M2012K11AI");
-    property_override("ro.product.name", "alioth");
+    set_variant_props(
+        "Mi 11X", "std", "Mi", "aliothin", "M2012K11AI", "aliothin", "aliothin",
+        "Mi/aliothin/aliothin:13/TKQ1.221114.001/V816.0.2.0.TKHINXM:user/release-keys",
+        "TKQ1.221114.001", "V816.0.2.0.TKHINXM",
+        "aliothin-user 13 TKQ1.221114.001 V816.0.2.0.TKHINXM release-keys");
 }
 
 void vendor_load_properties() {
