@@ -25,6 +25,7 @@ import android.util.Log;
 
 import org.lineageos.settings.utils.FileUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class ColorService extends Service {
@@ -35,21 +36,31 @@ public class ColorService extends Service {
     public static final String DISPPARAM_GIR_OFF = "0xf0000000";
 
     private static final int DEFAULT_COLOR_MODE = SystemProperties.getInt(
-            "persist.sys.sf.native_mode", 258);
+            "persist.sys.sf.native_mode", 0);
 
     private static final DfParams STANDARD_PARAMS = new DfParams(
             DfWrapper.FEATURE_ACNORMAL, 2, 255);
 
     /* color mode -> displayfeature (mode, value, cookie) */
-    private static final Map<Integer, DfParams> COLOR_MAP = Map.of(
-        258 /* Vivid */, STANDARD_PARAMS,
-        256 /* Saturated */, new DfParams(DfWrapper.FEATURE_INCREASED_CONTRAST, 2, 255),
-        257 /* Original */, new DfParams(DfWrapper.FEATURE_STANDARD, 2, 255),
-        266 /* expert-native */, new DfParams(DfWrapper.FEATURE_EXPERT, 0, 0),
-        269 /* expert-wcg-srgb */, new DfParams(DfWrapper.FEATURE_EXPERT, 1, 0),
-        268 /* expert-dcip3 */, new DfParams(DfWrapper.FEATURE_EXPERT, 2, 0),
-        267 /* expert-srgb */, new DfParams(DfWrapper.FEATURE_EXPERT, 3, 0)
-    );
+    private static final Map<Integer, DfParams> COLOR_MAP = new HashMap<>();
+    static {
+        /* The framework only offers the AOSP modes now; map them onto the MIUI looks. */
+        COLOR_MAP.put(0 /* COLOR_MODE_NATURAL */, STANDARD_PARAMS);
+        COLOR_MAP.put(1 /* COLOR_MODE_BOOSTED */,
+                new DfParams(DfWrapper.FEATURE_INCREASED_CONTRAST, 2, 255));
+        COLOR_MAP.put(3 /* COLOR_MODE_AUTOMATIC */,
+                new DfParams(DfWrapper.FEATURE_STANDARD, 2, 255));
+        /* Keep the old vendor ids so a persisted value still applies until the next pick. */
+        COLOR_MAP.put(258 /* Vivid */, STANDARD_PARAMS);
+        COLOR_MAP.put(256 /* Saturated */,
+                new DfParams(DfWrapper.FEATURE_INCREASED_CONTRAST, 2, 255));
+        COLOR_MAP.put(257 /* Original */,
+                new DfParams(DfWrapper.FEATURE_STANDARD, 2, 255));
+        COLOR_MAP.put(266 /* expert-native */, new DfParams(DfWrapper.FEATURE_EXPERT, 0, 0));
+        COLOR_MAP.put(269 /* expert-wcg-srgb */, new DfParams(DfWrapper.FEATURE_EXPERT, 1, 0));
+        COLOR_MAP.put(268 /* expert-dcip3 */, new DfParams(DfWrapper.FEATURE_EXPERT, 2, 0));
+        COLOR_MAP.put(267 /* expert-srgb */, new DfParams(DfWrapper.FEATURE_EXPERT, 3, 0));
+    }
 
     private Handler mHandler = new Handler();
     private AmbientDisplayConfiguration mAmbientConfig;
